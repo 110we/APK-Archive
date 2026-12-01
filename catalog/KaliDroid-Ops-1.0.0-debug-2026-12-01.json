@@ -7,7 +7,7 @@
   "source_repository": "110we/-",
   "source_branch": "integration/cross-repo-foundation",
   "source_commit": "f0a1e52dcd5ed3575c94cf2a35824da13bd3647a",
-  "built_at": "2026-12-01T03:49:33Z",
+  "built_at": "2026-12-01T03:46:51Z",
   "source_artifact_format": "zip",
   "source_member": "app-debug.apk",
   "workflow_run_id": 46571003846,
