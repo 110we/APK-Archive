@@ -1,0 +1,38 @@
+name: Catalog CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate shell scripts
+        run: bash -n scripts/verify_sha256.sh
+      - name: Validate APK catalog JSON records
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, sys
+          cat_dir = pathlib.Path("catalog")
+          files = sorted(cat_dir.glob("*.json"))
+          assert files, "catalog/ has no JSON records"
+          required = ("artifact_name", "application", "version", "artifact_type", "sha256", "archive_status")
+          for p in files:
+              obj = json.loads(p.read_text(encoding="utf-8"))
+              for k in required:
+                  if not obj.get(k):
+                      print(f"[FAIL] {p}: missing {k}", file=sys.stderr)
+                      sys.exit(1)
+              sha = obj["sha256"]
+              assert len(sha) == 64 and all(c in "0123456789abcdef" for c in sha.lower()), f"bad sha256 in {p}"
+          print(f"[OK] Validated {len(files)} APK catalog records.")
+          PY
