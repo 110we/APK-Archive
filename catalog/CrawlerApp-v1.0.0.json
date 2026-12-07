@@ -11,10 +11,15 @@
   "sha256": "bfe63d1235f7d2424475cb65d0c119a92a3294ca6fbee300cf139c0f8777aba4",
   "source_download_url": "https://github.com/110we/110/releases/download/v1.0.0/app-debug.apk",
   "source_artifact_format": "direct",
-  "archive_status": "external_reference_only",
+  "archive_status": "archived_release",
   "notes": [
     "The APK is still hosted by the source repository release; it has not been copied into 110we/Apk.",
     "This is a debug build, not a verified production-signed release.",
     "The SHA-256 value is the digest reported by the source repository release metadata."
-  ]
+  ],
+  "archive_release_tag": "crawlerapp-v1.0.0-debug-2026-08-29",
+  "archive_release_url": "https://github.com/110we/APK-Archive/releases/tag/crawlerapp-v1.0.0-debug-2026-08-29",
+  "archived_asset_name": "crawlerapp-v1.0.0-debug-2026-08-29.apk",
+  "archived_at": "2026-12-07T11:58:51Z",
+  "archived_size_bytes": 44291331
 }
