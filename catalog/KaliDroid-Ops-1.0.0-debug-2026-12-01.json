@@ -1,24 +1,18 @@
 {
-  "artifact_name": "app-debug.apk",
+  "artifact_name": "KaliDroid-Ops-1.0.0-debug.apk",
   "application": "KaliDroid Ops",
   "version": "1.0.0",
-  "release_tag": null,
+  "release_tag": "v1.0.0",
   "artifact_type": "debug",
-  "source_repository": "110we/-",
-  "source_branch": "integration/cross-repo-foundation",
-  "source_commit": "f0a1e52dcd5ed3575c94cf2a35824da13bd3647a",
-  "built_at": "2026-12-01T03:46:51Z",
-  "source_artifact_format": "zip",
-  "source_member": "app-debug.apk",
-  "workflow_run_id": 46571003846,
-  "workflow_run_url": "https://github.com/110we/-/actions/runs/46571003846",
-  "workflow_artifact_id": 15450970858,
-  "workflow_artifact_expires_at": "2027-03-01T03:46:52Z",
-  "workflow_artifact_zip_sha256": "21d5118b0344f67745fee7a5cc78785c49eca5a95ae6401c2a472bdb0706b617",
+  "source_repository": "110we/KaliDroid-Ops",
+  "source_branch": "main",
+  "source_commit": "3678eb3",
+  "built_at": "2026-12-07T07:53:00Z",
+  "source_artifact_format": "direct",
   "file_size_bytes": 12127157,
-  "sha256": "7f552e76a6b1d6943b516fb0acab0d943f36d8d3ad086fd944611799d80cf65e",
-  "source_download_url": "https://api.github.com/repos/110we/-/actions/artifacts/15450970858/zip",
-  "archive_status": "temporary_external_artifact",
+  "sha256": "4848a30d190868983f4f7b28343b1ead0199b944888da76fbe8a69ca972b6182",
+  "source_download_url": "https://github.com/110we/KaliDroid-Ops/releases/download/v1.0.0/KaliDroid-Ops-1.0.0-debug.apk",
+  "archive_status": "external_reference_only",
   "validation": {
     "jvm_unit_tests": "passed",
     "android_debug_apk_build": "passed",
@@ -26,8 +20,7 @@
     "device_runtime_test": "not_run"
   },
   "notes": [
-    "This APK was built on the integration branch and is not a production-signed release.",
-    "The GitHub Actions artifact expires on 2027-03-01 unless permanently archived.",
-    "The APK binary has not been copied into 110we/Apk; the SHA-256 is recorded for future verified import."
+    "Public debug APK built by KaliDroid-Ops Release v1.0.0 workflow.",
+    "Not a production-signed release; SHA-256 verified against KaliDroid-Ops v1.0.0 SHA256SUMS.txt."
   ]
 }
