@@ -19,10 +19,20 @@
 
 请根据目录和文件名查找所需版本。安装前请确认 APK 的来源、签名和适用设备；历史版本可能存在兼容性或安全风险。
 
+当前已建立 `catalog/` 元数据索引。`archive_status=external_reference_only` 表示 APK 仍由来源仓库托管，尚未复制到本仓库；不要把外链误认为本仓库已完成二进制归档。
+
 ## 仓库定位
 
 **本仓库是 APK 软件历史存档库，不是密钥仓库，也不作为日常源码开发仓库。**
 
+## 跨仓库协作
+
+本仓库的协作职责、接口边界与集成状态见 [INTEGRATION.md](INTEGRATION.md)。跨仓库改动在独立集成分支和 PR 中进行；原始仓库历史保持不变。
+
+## 二进制归档规则
+
+正式 APK 二进制优先作为 GitHub Release Asset 保存，不直接提交到 Git 历史。每个版本必须记录 SHA-256、文件大小、应用版本、构建类型（debug/release）、签名状态和可公开的来源信息。`catalog/` 用于保存校验和、来源及归档状态；Release Asset 才是实际二进制归档。私有源项目不得在公开发布说明中泄露私有仓库地址、分支名或提交号。
+
 ## 发行版
 
-- 最新正式发行版：[`v1.0.0`](https://github.com/110we/APK-Archive/releases/tag/v1.0.0)（含完整发行包与 `SHA256SUMS.txt` 校验清单）。
+- 最新正式发行版：[`v1.1.0`](https://github.com/110we/APK-Archive/releases/tag/v1.1.0)（含 APK 目录清单、校验工具与 `SHA256SUMS.txt` 校验清单）。

@@ -1,0 +1,141 @@
+name: Import verified APK catalog assets
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "catalog/**"
+      - ".github/workflows/import-apk-catalog.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify and archive catalog APKs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          failed=0
+
+          import_one() {
+            local manifest="$1"
+            local status app version kind source_url expected_sha zip_sha member artifact_type built_date
+            status=$(jq -r '.archive_status // ""' "$manifest")
+            if [[ "$status" == "archived_release" ]]; then
+              echo "Already archived: $manifest"
+              return 0
+            fi
+
+            app=$(jq -r '.application // empty' "$manifest")
+            version=$(jq -r '.version // empty' "$manifest")
+            kind=$(jq -r '.source_artifact_format // "direct"' "$manifest")
+            source_url=$(jq -r '.source_download_url // empty' "$manifest")
+            expected_sha=$(jq -r '.sha256 // empty' "$manifest")
+            zip_sha=$(jq -r '.workflow_artifact_zip_sha256 // empty' "$manifest")
+            member=$(jq -r '.source_member // empty' "$manifest")
+            artifact_type=$(jq -r '.artifact_type // "unknown"' "$manifest")
+            built_date=$(jq -r '.release_published_at // .built_at // empty' "$manifest" | cut -dT -f1)
+
+            if [[ -z "$app" || -z "$version" || -z "$source_url" || -z "$built_date" ]]; then
+              echo "Missing required catalog metadata: $manifest" >&2
+              return 1
+            fi
+            if [[ ! "$expected_sha" =~ ^[a-fA-F0-9]{64}$ ]]; then
+              echo "Invalid APK SHA-256: $manifest" >&2
+              return 1
+            fi
+            if [[ "$source_url" != https://* ]]; then
+              echo "Only HTTPS sources are accepted: $manifest" >&2
+              return 1
+            fi
+
+            local slug tag asset tmpdir apk_path size release_url title notes
+            slug=$(printf '%s' "$app" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-|-$//g')
+            tag="${slug}-v${version}-${artifact_type}-${built_date}"
+            asset="${slug}-v${version}-${artifact_type}-${built_date}.apk"
+            tmpdir=$(mktemp -d)
+            apk_path="$tmpdir/$asset"
+
+            if [[ "$kind" == "zip" ]]; then
+              if [[ -z "$zip_sha" || ! "$zip_sha" =~ ^[a-fA-F0-9]{64}$ || -z "$member" || "$member" == /* || "$member" == *..* ]]; then
+                echo "Invalid ZIP source metadata: $manifest" >&2
+                rm -rf "$tmpdir"
+                return 1
+              fi
+              curl -fL --retry 3 "$source_url" -o "$tmpdir/source.zip"
+              echo "$zip_sha  $tmpdir/source.zip" | sha256sum -c -
+              unzip -p "$tmpdir/source.zip" "$member" > "$apk_path"
+            elif [[ "$kind" == "direct" ]]; then
+              curl -fL --retry 3 "$source_url" -o "$apk_path"
+            else
+              echo "Unsupported source_artifact_format '$kind': $manifest" >&2
+              rm -rf "$tmpdir"
+              return 1
+            fi
+
+            size=$(stat -c '%s' "$apk_path")
+            if (( size <= 0 || size > 104857600 )); then
+              echo "APK size is invalid or exceeds 100 MiB: $size" >&2
+              rm -rf "$tmpdir"
+              return 1
+            fi
+            echo "$expected_sha  $apk_path" | sha256sum -c -
+
+            title="$app $version ($artifact_type)"
+            notes="Imported from $source_url
+
+          Source repository: $(jq -r '.source_repository // "unknown"' "$manifest")
+          Source commit: $(jq -r '.source_commit // "unknown"' "$manifest")
+          APK SHA-256: $expected_sha
+          Size: $size bytes
+          "
+            if gh release view "$tag" >/dev/null 2>&1; then
+              gh release upload "$tag" "$apk_path#$asset" --clobber
+            else
+              if [[ "$artifact_type" == "debug" ]]; then
+                gh release create "$tag" "$apk_path#$asset" --title "$title" --notes "$notes" --prerelease
+              else
+                gh release create "$tag" "$apk_path#$asset" --title "$title" --notes "$notes"
+              fi
+            fi
+            release_url=$(gh release view "$tag" --json url -q .url)
+            local archived_at tmp_json
+            archived_at=$(date -u +%FT%TZ)
+            tmp_json=$(mktemp)
+            jq --arg tag "$tag" --arg url "$release_url" --arg asset "$asset" --arg at "$archived_at" --argjson size "$size" '
+              .archive_status = "archived_release" |
+              .archive_release_tag = $tag |
+              .archive_release_url = $url |
+              .archived_asset_name = $asset |
+              .archived_at = $at |
+              .archived_size_bytes = $size
+            ' "$manifest" > "$tmp_json"
+            mv "$tmp_json" "$manifest"
+            rm -rf "$tmpdir"
+            echo "Archived $app $version as $release_url"
+          }
+
+          for manifest in catalog/*.json; do
+            if ! import_one "$manifest"; then
+              failed=1
+            fi
+          done
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog/*.json
+          if ! git diff --cached --quiet; then
+            git commit -m "archive: import verified APK assets [skip ci]"
+            git push
+          fi
+          exit "$failed"

@@ -1,0 +1,33 @@
+{
+  "artifact_name": "app-debug.apk",
+  "application": "KaliDroid Ops",
+  "version": "1.0.0",
+  "release_tag": null,
+  "artifact_type": "debug",
+  "source_repository": "110we/-",
+  "source_branch": "integration/cross-repo-foundation",
+  "source_commit": "f0a1e52dcd5ed3575c94cf2a35824da13bd3647a",
+  "built_at": "2026-12-01T03:46:51Z",
+  "source_artifact_format": "zip",
+  "source_member": "app-debug.apk",
+  "workflow_run_id": 46571003846,
+  "workflow_run_url": "https://github.com/110we/-/actions/runs/46571003846",
+  "workflow_artifact_id": 15450970858,
+  "workflow_artifact_expires_at": "2027-03-01T03:46:52Z",
+  "workflow_artifact_zip_sha256": "21d5118b0344f67745fee7a5cc78785c49eca5a95ae6401c2a472bdb0706b617",
+  "file_size_bytes": 12127157,
+  "sha256": "7f552e76a6b1d6943b516fb0acab0d943f36d8d3ad086fd944611799d80cf65e",
+  "source_download_url": "https://api.github.com/repos/110we/-/actions/artifacts/15450970858/zip",
+  "archive_status": "temporary_external_artifact",
+  "validation": {
+    "jvm_unit_tests": "passed",
+    "android_debug_apk_build": "passed",
+    "production_signing": "not_verified",
+    "device_runtime_test": "not_run"
+  },
+  "notes": [
+    "This APK was built on the integration branch and is not a production-signed release.",
+    "The GitHub Actions artifact expires on 2027-03-01 unless permanently archived.",
+    "The APK binary has not been copied into 110we/Apk; the SHA-256 is recorded for future verified import."
+  ]
+}
